@@ -7,10 +7,11 @@ This first file is a worked example of creating some graphs - there are activiti
 '''
 
 import pandas as pd
+from pathlib import Path
 import matplotlib.pyplot as plt
 
 # reading data & converting date into a datetime
-shop_data = pd.read_csv("shop_sales_data_one_month.csv")
+shop_data = pd.read_csv(Path(globals().get("__file__", "plot1_shop_data.py")).with_name("shop_sales_data_one_month.csv"))
 shop_data['Date'] = pd.to_datetime(shop_data['Date'])
 
 # Step 1: check that the data looks sensible - you should do this often!:
@@ -63,5 +64,9 @@ plt.show()
 
 # Create a pie chart to show sales per product
 
-
-
+plt.figure()
+shop_data.groupby("Product")["Total_Price"].sum().plot.pie(
+    title="Share of sales revenue by product", ylabel="", autopct="%1.0f%%"
+)
+plt.tight_layout()
+plt.show()

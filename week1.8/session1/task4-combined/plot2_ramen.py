@@ -11,6 +11,7 @@ For example - you could add box and whisker diagrams to show averages, or scatte
 The data set 'ramen-ratings.csv' draws from a popular blog rating instant ramen products.
 '''
 import pandas as pd
+from pathlib import Path
 import matplotlib.pyplot as plt
 import random
 
@@ -19,37 +20,59 @@ def show_histogram_of_ramen_scores(data):
     '''
     Create a histogram to show the distribution of numbers of stars given to ramen.
     '''
-    pass
+    ax = data["Stars"].plot.hist(bins=10, range=(0, 5), title="Distribution of ramen ratings", ax=plt.subplots()[1])
+    ax.set_xlabel("Stars")
+    plt.show()
 
 def show_bar_chart_stars_per_manufacturer(data):
     '''
     Create a bar chart showing the average rating per manufacturer
     '''
-    pass
+    means = data.groupby("Brand")["Stars"].mean().dropna().sort_index()
+    # Split the long list so every manufacturer has a readable label.
+    for start in range(0, len(means), 35):
+        brands = means.iloc[start:start + 35]
+        ax = brands.plot.barh(ax=plt.subplots(figsize=(9, 9))[1], xlim=(0, 5))
+        ax.set(xlabel="Mean stars", title=f"Manufacturers from {brands.index[0]} to {brands.index[-1]}")
+        plt.tight_layout()
+    plt.show()
 
 def show_bar_chart_stars_per_country(data):
     '''
     Create a bar chart showing the average rating per country
     '''
-    pass
+    means = data.groupby("Country")["Stars"].mean().sort_values()
+    ax = means.plot.barh(ax=plt.subplots(figsize=(8, 9))[1], title="Mean rating by country")
+    ax.set_xlabel("Mean stars")
+    plt.tight_layout()
+    plt.show()
 
 def find_best_per_country(data, country):
     '''
     Find and return the index of the row with the highest rating per country.
     If there are two with equal rating, you can return either.
     '''
-    pass
+    ratings = data.loc[data["Country"].str.casefold() == country.casefold(), "Stars"].dropna()
+    return ratings.idxmax() if not ratings.empty else None
 
 def find_worst_per_country(data, country):
     '''
     Find and return the index of the row with the lowest rating per country.
     '''
-    pass
+    ratings = data.loc[data["Country"].str.casefold() == country.casefold(), "Stars"].dropna()
+    return ratings.idxmin() if not ratings.empty else None
 
 def show_piechart_of_manufacturers_by_country(data, country):
     '''
     Create a pie chart showing the percentage of each manufacturer in the country
     '''
+
+    counts = data.loc[data["Country"].str.casefold() == country.casefold(), "Brand"].value_counts()
+    if not counts.empty:
+        counts.plot.pie(ax=plt.subplots()[1], autopct="%1.0f%%", ylabel="", title=f"Manufacturers in {country}")
+        plt.tight_layout()
+        plt.show()
+
 
 def print_ramen_rating(rating):
     '''
@@ -61,14 +84,18 @@ def print_ramen_rating(rating):
     Country of Origin:
     Stars:
     '''
-    pass
+    for label, field in [("Name", "Variety"), ("Type of ramen", "Style"),
+                         ("Manufacturer", "Brand"), ("Country of Origin", "Country"),
+                         ("Stars", "Stars")]:
+        print(f"{label}: {rating[field]}")
 
 def show_top_ten(data):
     '''
     Select the top-ten ramen and print them out in order of lowest rating to highest
     You may want to call your print_ramen_rating() function for this.
     '''
-    pass
+    for _, rating in data.nlargest(10, "Stars").sort_values("Stars").iterrows():
+        print_ramen_rating(rating)
 
 def random_ramen_review(data):
     '''
@@ -78,7 +105,7 @@ def random_ramen_review(data):
         A graph showing where it is on the histogram (you can add a vertical line at a specific value)
         Anything else you think would be interesting!
     '''
-    pass
+    print_ramen_rating(data.loc[random.choice(data.index.tolist())])
 
 
 def menu():
@@ -97,7 +124,9 @@ def menu():
 
 # the main program is below - complete the functions one at a time and test them!
 
-ramen_data = pd.read_csv("ramen-ratings.csv")
+ramen_data = pd.read_csv(Path(globals().get("__file__", "plot2_ramen.py")).with_name("ramen-ratings.csv"))
+
+ramen_data["Stars"] = pd.to_numeric(ramen_data["Stars"], errors="coerce")
 
 while True:
     choice = menu()
@@ -105,13 +134,20 @@ while True:
         case "1":
             show_histogram_of_ramen_scores(ramen_data)
         case "2":
-            show_bar_chart_stars_per_manufacturer(ramen_data)
-        case "3":
             show_bar_chart_stars_per_country(ramen_data)
+        case "3":
+            show_bar_chart_stars_per_manufacturer(ramen_data)
         case "4":
             country = input("Enter country: ").title()
-            find_best_per_country(ramen_data, country)
-            find_worst_per_country(ramen_data, country)
+            best = find_best_per_country(ramen_data, country)
+            worst = find_worst_per_country(ramen_data, country)
+            if best is None:
+                print("No rated ramen found for this country.")
+                continue
+            print("Highest rated:")
+            print_ramen_rating(ramen_data.loc[best])
+            print("Lowest rated:")
+            print_ramen_rating(ramen_data.loc[worst])
             show_piechart_of_manufacturers_by_country(ramen_data, country)
         case "5":
             show_top_ten(ramen_data)

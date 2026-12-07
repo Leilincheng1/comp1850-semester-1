@@ -16,3 +16,11 @@ plt.show()  # display
 # - Plot in different ways
 # Read matplotlib documentation
 # - Test some other plotting functions
+
+x = list(range(-5, 6))
+y = [value ** 2 for value in x]
+fig, ax = plt.subplots()
+ax.scatter(x, y)
+ax.set(xlabel="x", ylabel="x squared", title="Squares on both sides of zero")
+ax.annotate("Minimum", xy=(0, 0), xytext=(1, 5), arrowprops={"arrowstyle": "->"})
+plt.show()

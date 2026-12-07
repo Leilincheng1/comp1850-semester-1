@@ -6,6 +6,19 @@ import httpx
 
 url = "https://httpbin.io/json"
 
-response = httpx.get(url)   # httpx object, get() method, returns a response object
+def fetch_post(url, get=httpx.get):
+    """Inspect the response in Python. The CLI displays the headers and body directly."""
+    try:
+        response = get(url)   # httpx object, get() method, returns a response object
+    except httpx.RequestError as error:
+        print(f"Request failed: {type(error).__name__}")
+        return
+    print(response.status_code)
+    if response.status_code == 200:
+        print(response.json())      # response object, json() method
+    else:
+        print(f"Could not fetch the post (HTTP {response.status_code}).")
 
-print(response.json())      # response object, json() method
+
+if __name__ == "__main__":
+    fetch_post(url)

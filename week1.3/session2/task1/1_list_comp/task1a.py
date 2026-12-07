@@ -31,8 +31,8 @@ print(not_fish)
 animals = ['dog','cat','hamster','goldfish']
 not_fish = []
 for i in animals:
-    if i != 'goldfish'
-    not_fish.append(i)
+    if i != 'goldfish':
+        not_fish.append(i)
     
 print(not_fish_2)
 assert not_fish == not_fish_2
