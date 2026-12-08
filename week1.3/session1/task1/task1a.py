@@ -21,7 +21,7 @@ i = 0
 
 while i < 21:
     print(i)
-    if i>0 and i % 4 == 0:
+    if i % 4 == 0:
         print("the number is a multiple of 4")
     i = i+1
 

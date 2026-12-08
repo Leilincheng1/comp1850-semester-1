@@ -150,5 +150,5 @@ class Image:
         for row in range(self.height):
             start = row * self.width
             for value in self.pixels[start:start + self.width]:
-                print(f"{value:4d}", end="", file=imgfile)
+                print(value, end=" ", file=imgfile)
             print(file=imgfile)

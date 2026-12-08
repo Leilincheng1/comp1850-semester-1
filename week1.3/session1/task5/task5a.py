@@ -16,12 +16,6 @@
 # ============================================================================
 """Collect and alphabetically sort characters from a course name."""
 course = "computer science"
-i=[]
-for z in course:
-    i.append(z)
-
-i.sort()
-print(i)
 
 
 # create a list data structure of the characters from the course string

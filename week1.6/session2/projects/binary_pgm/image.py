@@ -79,6 +79,8 @@ class Image:
                         return bytes(token)
                     continue
                 if char in b" \t\r\n":
+                    if char == b"\r" and stream.peek(1)[:1] == b"\n":
+                        stream.read(1)
                     if token:
                         return bytes(token)
                     continue
@@ -191,5 +193,5 @@ class Image:
         for row in range(self.height):
             start = row * self.width
             for value in self.pixels[start:start + self.width]:
-                print(f"{value:4d}", end="", file=imgfile)
+                print(value, end=" ", file=imgfile)
             print(file=imgfile)

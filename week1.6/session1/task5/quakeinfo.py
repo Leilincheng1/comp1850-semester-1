@@ -34,7 +34,7 @@ def main():
         print(f"at {strongest.longitude}° longitude, {strongest.latitude}° latitude")
         print(f"The depth was {strongest.depth} km")
         print(f"The magnitude was {strongest.magnitude}")
-    except (ValueError, OSError, QuakeDatasetError) as error:
+    except (TypeError, ValueError, OSError, QuakeDatasetError) as error:
         print(f"Unable to analyse the earthquake feed: {error}")
 
 
